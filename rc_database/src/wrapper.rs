@@ -269,13 +269,13 @@ impl Database {
     }
 
     pub async fn garage_storage_by_user_id(&self, user_id: i32) -> Result<Option<i32>, sea_orm::DbErr> {
-        let size = match self.orm.as_ref() {
+        let size = match self.orm.as_ref().inner {
             // TODO implement support in other databases
-            sea_orm::DatabaseConnection::SqlxPostgresPoolConnection(_) => {
+            sea_orm::DatabaseConnectionType::SqlxPostgresPoolConnection(_) => {
                     struct PgColumnSize;
                     impl sea_orm::sea_query::Iden for PgColumnSize {
-                        fn unquoted(&self, s: &mut dyn std::fmt::Write) {
-                            write!(s, "pg_column_size").unwrap();
+                        fn unquoted(&self) -> &'static str {
+                            "pg_column_size"
                         }
                     }
                     let result = crate::schema::garage::Entity::find()

@@ -132,7 +132,7 @@ impl MigrationTrait for Migration {
                 ];
                 for sql in statements {
                     let statement = Statement::from_sql_and_values(DbBackend::Sqlite, sql, []);
-                    manager.get_connection().execute(statement).await?;
+                    manager.get_connection().execute_raw(statement).await?;
                 }
                 Ok(())
             }

@@ -30,6 +30,8 @@ actix-web = { version = "4", default-features = false, features = [ "macros", "c
 actix-files = "0.7"
 openidconnect = { version = "4.1", default-features = false, features = [ "reqwest" ] }
 urlencoding = "2.1"
+sea-orm = { version = "2.0.4", features = [ "runtime-tokio-rustls", "macros" ] }
+sea-orm-migration = "2.0.4"
 #libfj = { version = "0.10", path = "../libfj" }
 libfj = { version = "0.10" }
 log = "0.4"

@@ -1,7 +1,7 @@
-use sea_orm::{DerivePartialModel, FromQueryResult};
+use sea_orm::DerivePartialModel;
 use sea_orm::entity::prelude::DateTime;
 
-#[derive(FromQueryResult, DerivePartialModel)]
+#[derive(DerivePartialModel)]
 #[sea_orm(entity = "crate::schema::factory::vehicle::Entity")]
 pub struct VehicleInfo {
     pub id: i32,
@@ -24,7 +24,7 @@ pub struct VehicleInfo {
     pub cube_amounts: String,
 }
 
-#[derive(FromQueryResult, DerivePartialModel)]
+#[derive(DerivePartialModel)]
 #[sea_orm(entity = "crate::schema::user::Entity")]
 pub struct VehicleOwnerInfo {
     pub public_id: String,

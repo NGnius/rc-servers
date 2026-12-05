@@ -16,8 +16,8 @@ default = [ "all_databases", "factory" ]
 factory = [ "oj_rc_factory", "libfj", "async-trait", "sea-orm/with-chrono", "serde_json" ]
 
 [dependencies]
-sea-orm = { version = "1.1.10", features = [ "runtime-tokio-rustls", "macros" ] }
-sea-orm-migration = "1.1.10"
+sea-orm.workspace = true
+sea-orm-migration.workspace = true
 itertools = "0.14"
 oj_rc_factory = { version = "*", path = "../rc_factory", optional = true }
 async-trait = { workspace = true, optional = true }

@@ -8,7 +8,7 @@ authors.workspace = true
 readme.workspace = true
 
 [dependencies]
-sea-orm = { version = "1.1.10", features = [ "runtime-tokio-rustls", "macros" ] }
+sea-orm.workspace = true
 async-trait.workspace = true
 libfj.workspace = true
 chrono.workspace = true
