@@ -2,6 +2,7 @@
 mod cli;
 mod state;
 mod op_handler;
+use oj_rc_core::persist::user::Userless;
 pub use op_handler::SimpleChatFunc;
 mod plugin_wrapper;
 pub use plugin_wrapper::{PluginWrapper, ProviderWrapper};
@@ -34,6 +35,8 @@ async fn main() -> std::io::Result<()> {
 
     let cubes = oj_rc_core::persist::config::ConfigImpl::load(&args.assets).expect("Bad config data");
     let users = std::sync::Arc::new(oj_rc_core::persist::user::UserImpl::load(&args.data, &cubes).await.expect("Bad user data"));
+
+    users.start_sanction_expiry_task();
 
     let chat_plugin_path = std::path::PathBuf::from(&args.data).join("plugins/chat");
     let chat_system = state::chat::ChatImpl::new(cubes.chat_system_config(), chat_plugin_path).expect("Bad chat config data");

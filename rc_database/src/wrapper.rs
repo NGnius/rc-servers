@@ -19,6 +19,10 @@ impl Database {
         })
     }
 
+    pub async fn is_connected(&self) -> bool {
+        self.orm.ping().await.is_ok()
+    }
+
     pub fn vehicle_factory(&self, cdn: std::sync::Arc<String>) -> super::FactoryDatabase {
         super::FactoryDatabase::init_preconnected(self.orm.clone(), cdn)
     }
@@ -489,14 +493,28 @@ impl Database {
 
     pub async fn sanction_by_user_id_and_descriptor_and_active(&self, user_id: i32, desc: crate::schema::sanction::Descriptor) -> Result<Option<crate::schema::sanction::Model>, sea_orm::DbErr> {
         let now = chrono::Utc::now().timestamp();
-        let expiry_expr = sea_orm::sea_query::Expr::col(crate::schema::sanction::Column::CreationTime).add(sea_orm::sea_query::Expr::col(crate::schema::sanction::Column::Duration));
+        let expiry_expr = sea_orm::sea_query::Expr::col(crate::schema::sanction::Column::CreationTime)
+            .add(sea_orm::sea_query::Expr::col(crate::schema::sanction::Column::Duration).mul(24 * 60 * 60));
         crate::schema::sanction::Entity::find()
             .filter(crate::schema::sanction::Column::UserId.eq(user_id))
             .filter(crate::schema::sanction::Column::Descriptor.eq(desc))
             .filter(crate::schema::sanction::Column::Duration.is_not_null())
+            .filter(crate::schema::sanction::Column::AppealerId.is_null())
+            .filter(crate::schema::sanction::Column::AppealTime.is_null())
             .filter(expiry_expr.clone().gte(now))
             .order_by_asc(crate::schema::sanction::Column::CreationTime)
             .one(self.orm.as_ref())
+            .await
+    }
+
+    pub async fn sanction_by_descriptor_and_unappealed_expirable(&self, descs: impl std::iter::IntoIterator<Item=crate::schema::sanction::Descriptor>) -> Result<Vec<crate::schema::sanction::Model>, sea_orm::DbErr> {
+        crate::schema::sanction::Entity::find()
+            .filter(crate::schema::sanction::Column::Descriptor.is_in(descs))
+            .filter(crate::schema::sanction::Column::Duration.is_not_null())
+            .filter(crate::schema::sanction::Column::AppealerId.is_null())
+            .filter(crate::schema::sanction::Column::AppealTime.is_null())
+            .order_by_asc(crate::schema::sanction::Column::CreationTime)
+            .all(self.orm.as_ref())
             .await
     }
 
@@ -511,6 +529,12 @@ impl Database {
             .exec(self.orm.as_ref())
             .await?;
         Ok(result.rows_affected)
+    }
+
+    pub async fn update_sanction_by_id(&self, entity: crate::schema::sanction::ActiveModel) -> Result<crate::schema::sanction::Model, sea_orm::DbErr> {
+        crate::schema::sanction::Entity::update(entity)
+            .exec(self.orm.as_ref())
+            .await
     }
 
     pub async fn insert_sanction(&self, entity: crate::schema::sanction::ActiveModel) -> Result<crate::schema::sanction::Model, sea_orm::DbErr> {

@@ -848,4 +848,5 @@ pub enum PasswordVerificationMethod {
 #[async_trait::async_trait]
 pub trait Userless: Send + Sync {
     async fn lobby_state_listener(&self) -> Result<super::IntercomListener<super::intercom::IntercomLobbyStateMessage>, reqwest_websocket::Error>;
+    fn start_sanction_expiry_task(&self);
 }
