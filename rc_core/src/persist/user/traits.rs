@@ -305,12 +305,14 @@ pub trait ChatUser: CommonUser + IntercomUser {
 
 pub struct SetSanction {
     pub is_adding: bool, // if false, it's modifying
-    pub type_: SanctionType,
+    pub variant: SanctionType,
     pub duration: i32,
     pub reason: String,
     pub username: String,
 }
 
+#[repr(u8)]
+#[derive(Copy, Clone, Debug)]
 pub enum SanctionType {
     Warn = 0,
     Mute = 1,
@@ -535,6 +537,7 @@ pub trait CommonReadUser: Send + Sync {
     fn is_dev(&self) -> bool;
     fn is_royal(&self) -> bool;
     fn is_banned(&self) -> bool;
+    fn is_silenced(&self) -> bool;
     async fn db_metrics(&self) -> oj_rc_database::DatabaseMetrics;
     async fn db_counters(&self) -> Vec<(&'static str, i64)>;
     async fn fedi_get(&self) -> super::Federation;

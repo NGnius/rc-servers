@@ -500,6 +500,19 @@ impl Database {
             .await
     }
 
+    pub async fn update_sanction_appeal_by_user_id_and_descriptor_and_unappealed(&self, user_id: i32, desc: crate::schema::sanction::Descriptor, appealer: i32) -> Result<u64, sea_orm::DbErr> {
+        let result = crate::schema::sanction::Entity::update_many()
+            .filter(crate::schema::sanction::Column::UserId.eq(user_id))
+            .filter(crate::schema::sanction::Column::Descriptor.eq(desc))
+            .filter(crate::schema::sanction::Column::AppealerId.is_null())
+            .filter(crate::schema::sanction::Column::AppealTime.is_null())
+            .col_expr(crate::schema::sanction::Column::AppealerId, appealer.into())
+            .col_expr(crate::schema::sanction::Column::AppealTime, chrono::Utc::now().timestamp().into())
+            .exec(self.orm.as_ref())
+            .await?;
+        Ok(result.rows_affected)
+    }
+
     pub async fn insert_sanction(&self, entity: crate::schema::sanction::ActiveModel) -> Result<crate::schema::sanction::Model, sea_orm::DbErr> {
         entity.insert(self.orm.as_ref()).await
     }

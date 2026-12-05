@@ -548,7 +548,7 @@ impl UserData {
         }
     }
 
-    pub(super) fn check_perms_to_exec(&self, ty: &super::SanctionType) -> Result<(), i16> {
+    pub(super) fn check_perms_to_exec(&self, ty: super::SanctionType) -> Result<(), i16> {
         match ty {
             super::SanctionType::Warn
             | super::SanctionType::Mute

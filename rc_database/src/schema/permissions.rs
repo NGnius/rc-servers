@@ -11,6 +11,7 @@ pub struct Model {
     pub developer: bool,
     pub royalty: bool,
     pub banned: bool,
+    pub silenced: bool,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

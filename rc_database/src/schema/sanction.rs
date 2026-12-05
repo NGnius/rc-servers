@@ -11,7 +11,7 @@ pub struct Model {
     pub issuer_name: String,
     pub descriptor: Descriptor,
     pub reason: String,
-    pub duration: Option<i64>, // seconds after creation_time (null means permanent or irrelevant)
+    pub duration: Option<i64>, // days after creation_time (null means permanent or irrelevant)
     pub acknowledged: Option<i64>, // seconds since unix epoch
     pub appealer_id: Option<i32>, // moderator who approved appeal
     pub appeal_time: Option<i64>, // seconds since unix epoch

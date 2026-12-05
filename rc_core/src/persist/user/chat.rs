@@ -121,15 +121,16 @@ impl super::ChatUser for UserData {
     }
 
     async fn set_sanction(&self, sanction: super::SetSanction) -> Result<(), i16> {
-        self.check_perms_to_exec(&sanction.type_)?;
+        self.check_perms_to_exec(sanction.variant)?;
         let user_opt = self.db.user_by_display_name(sanction.username.clone()).await.map_err(|e| {
             log::error!("Failed to retrieve user by username {} for user_id {}: {}", sanction.username, self.account.id, e);
             crate::data::error_codes::ChatErrorCodes::UnexpectedError as i16
         })?;
         if let Some(user) = user_opt {
+            log::info!("Sanction ty: {} is_adding? {}", sanction.variant as u32, sanction.is_adding);
+            let sanction_ty = crate::data::sanction::SanctionType::from_persist(sanction.variant).to_db();
             if sanction.is_adding {
                 let now = chrono::Utc::now().timestamp();
-                let sanction_ty = crate::data::sanction::SanctionType::from_persist(sanction.type_).to_db();
                 let to_add = oj_rc_database::schema::sanction::ActiveModel {
                     user_id: oj_rc_database::sea_orm::ActiveValue::Set(user.id),
                     creation_time: oj_rc_database::sea_orm::ActiveValue::Set(now),
@@ -140,14 +141,26 @@ impl super::ChatUser for UserData {
                     duration: oj_rc_database::sea_orm::ActiveValue::Set(if sanction.duration <= 0 { None } else { Some(sanction.duration as i64) }),
                     ..Default::default()
                 };
-                if matches!(sanction_ty, oj_rc_database::schema::sanction::Descriptor::Ban) {
-                    self.db.update_perms_by_user_id(oj_rc_database::schema::permissions::ActiveModel {
-                        banned: oj_rc_database::sea_orm::ActiveValue::Set(true),
-                        ..Default::default()
-                    }, user.id).await.map_err(|e| {
-                        log::error!("Failed to update permissions (to ban) for user_id {} by user_id {}: {}", user.id, self.account.id, e);
-                        crate::data::error_codes::ChatErrorCodes::UnexpectedError as i16
-                    })?;
+                match sanction.variant {
+                    super::SanctionType::Ban => {
+                        self.db.update_perms_by_user_id(oj_rc_database::schema::permissions::ActiveModel {
+                            banned: oj_rc_database::sea_orm::ActiveValue::Set(true),
+                            ..Default::default()
+                        }, user.id).await.map_err(|e| {
+                            log::error!("Failed to update permissions (to ban) for user_id {} by user_id {}: {}", user.id, self.account.id, e);
+                            crate::data::error_codes::ChatErrorCodes::UnexpectedError as i16
+                        })?;
+                    },
+                    super::SanctionType::Mute => {
+                        self.db.update_perms_by_user_id(oj_rc_database::schema::permissions::ActiveModel {
+                            silenced: oj_rc_database::sea_orm::ActiveValue::Set(true),
+                            ..Default::default()
+                        }, user.id).await.map_err(|e| {
+                            log::error!("Failed to update permissions (to silence) for user_id {} by user_id {}: {}", user.id, self.account.id, e);
+                            crate::data::error_codes::ChatErrorCodes::UnexpectedError as i16
+                        })?;
+                    },
+                    _ => {},
                 }
                 self.db.insert_sanction(to_add).await.map_err(|e| {
                     log::error!("Failed to insert sanction for user_id {} by user_id {}: {}", user.id, self.account.id, e);
@@ -155,9 +168,40 @@ impl super::ChatUser for UserData {
                 })?;
                 Ok(())
             } else {
-                // FIXME
-                log::error!("Modifying sanctions is not currently supported");
-                Err(crate::data::error_codes::ChatErrorCodes::UnexpectedError as i16)
+                let rows_updated = self.db.update_sanction_appeal_by_user_id_and_descriptor_and_unappealed(user.id, sanction_ty, self.account.id).await.map_err(|e| {
+                    log::error!("Failed to update sanction for user_id {} by user_id {}: {}", user.id, self.account.id, e);
+                    crate::data::error_codes::ChatErrorCodes::UnexpectedError as i16
+                })?;
+                if rows_updated == 0 {
+                    return Err(crate::data::error_codes::ChatErrorCodes::NoSanctionExists as i16);
+                }
+                match sanction.variant {
+                    super::SanctionType::Ban => {
+                        self.db.update_perms_by_user_id(oj_rc_database::schema::permissions::ActiveModel {
+                            banned: oj_rc_database::sea_orm::ActiveValue::Set(false),
+                            ..Default::default()
+                        }, user.id).await.map_err(|e| {
+                            log::error!("Failed to update permissions (to unban) for user_id {} by user_id {}: {}", user.id, self.account.id, e);
+                            crate::data::error_codes::ChatErrorCodes::UnexpectedError as i16
+                        })?;
+                        Ok(())
+                    },
+                    super::SanctionType::Mute => {
+                        self.db.update_perms_by_user_id(oj_rc_database::schema::permissions::ActiveModel {
+                            silenced: oj_rc_database::sea_orm::ActiveValue::Set(false),
+                            ..Default::default()
+                        }, user.id).await.map_err(|e| {
+                            log::error!("Failed to update permissions (to unsilence) for user_id {} by user_id {}: {}", user.id, self.account.id, e);
+                            crate::data::error_codes::ChatErrorCodes::UnexpectedError as i16
+                        })?;
+                        Ok(())
+                    },
+                    other => {
+                        // FIXME
+                        log::error!("Modifying sanctions is not currently supported for {:?}", other);
+                        Err(crate::data::error_codes::ChatErrorCodes::UnexpectedError as i16)
+                    },
+                }
             }
         } else {
             Err(crate::data::error_codes::ChatErrorCodes::DoesNotExist as i16)
@@ -200,6 +244,7 @@ impl super::ChatUser for UserData {
                 developer: if matches!(permission, super::UserRole::Developer) { oj_rc_database::sea_orm::ActiveValue::Set(value) } else { oj_rc_database::sea_orm::ActiveValue::NotSet },
                 royalty: if matches!(permission, super::UserRole::Royalty) { oj_rc_database::sea_orm::ActiveValue::Set(value) } else { oj_rc_database::sea_orm::ActiveValue::NotSet },
                 banned: oj_rc_database::sea_orm::ActiveValue::NotSet,
+                silenced: oj_rc_database::sea_orm::ActiveValue::NotSet,
             }, account.id).await
             .map_err(|e| {
                 log::error!("Failed to update permissions for user {} by user {}: {}", account.id, self.account.id, e);

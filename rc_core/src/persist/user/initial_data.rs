@@ -187,6 +187,7 @@ fn default_user_perms(user_id: i32) -> oj_rc_database::schema::permissions::Acti
         developer: oj_rc_database::sea_orm::ActiveValue::Set(user_id == 1),
         royalty: oj_rc_database::sea_orm::ActiveValue::Set(user_id == 1), // give first user max permissions
         banned: oj_rc_database::sea_orm::ActiveValue::Set(false),
+        silenced: oj_rc_database::sea_orm::ActiveValue::Set(false),
     }
 }
 

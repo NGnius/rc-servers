@@ -25,7 +25,7 @@ impl <C: Send + 'static> SimpleOperation<C> for AddSanctionProvider {
                         if let Some(Typed::Str(username)) = params.remove(&USERNAME_PARAM_KEY) {
                             let user_info = user.user()?;
                             let sanction = oj_rc_core::persist::user::SetSanction {
-                                type_: oj_rc_core::persist::user::SanctionType::from_i32(sanction_ty)?,
+                                variant: oj_rc_core::persist::user::SanctionType::from_i32(sanction_ty)?,
                                 is_adding,
                                 duration,
                                 reason: reason.string,
