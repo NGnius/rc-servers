@@ -538,6 +538,8 @@ pub trait CommonReadUser: Send + Sync {
     fn is_royal(&self) -> bool;
     fn is_banned(&self) -> bool;
     fn is_silenced(&self) -> bool;
+    async fn live_permissions(&self) -> UserPermissions;
+    async fn permissions(&self) -> UserPermissions;
     async fn db_metrics(&self) -> oj_rc_database::DatabaseMetrics;
     async fn db_counters(&self) -> Vec<(&'static str, i64)>;
     async fn fedi_get(&self) -> super::Federation;
@@ -556,6 +558,15 @@ pub enum CurrencyOp {
     Add(crate::types::Currency<u64>),
     Sub(crate::types::Currency<u64>),
     AddSub(crate::types::Currency<i64>),
+}
+
+pub struct UserPermissions {
+    pub is_mod: bool,
+    pub is_admin: bool,
+    pub is_dev: bool,
+    pub is_royal: bool,
+    pub is_banned: bool,
+    pub is_silenced: bool,
 }
 
 #[async_trait::async_trait]

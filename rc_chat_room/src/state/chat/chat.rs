@@ -102,6 +102,9 @@ impl ChatSystem {
     }
 
     pub async fn handle_public_message(&self, user: &dyn oj_rc_core::persist::user::User, text: String, channel: String, channel_ty: crate::data::channel::ChatChannelType) {
+        if user.is_silenced() || user.live_permissions().await.is_silenced {
+            return;
+        }
         if self.config.is_command_channel(&channel) {
             if let Some(user_handle) = self.online_users.get(&user.public_id()) {
                 self.handle_public_command(user, text, user_handle, channel, channel_ty).await;
@@ -168,6 +171,9 @@ impl ChatSystem {
     }
 
     pub async fn handle_private_message(&self, user: &dyn oj_rc_core::persist::user::User, text: String, recipient: &oj_rc_core::types::PublicId) {
+        if user.is_silenced() || user.live_permissions().await.is_silenced {
+            return;
+        }
         if self.config.is_command_user(recipient.as_raw_ref()) {
             if let Some(user_handle) = self.online_users.get(&user.public_id()) {
                 self.handle_private_command(user, text, user_handle).await;

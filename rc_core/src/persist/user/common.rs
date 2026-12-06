@@ -89,6 +89,40 @@ impl super::CommonReadUser for UserData {
         self.perms.silenced
     }
 
+    async fn live_permissions(&self) -> super::UserPermissions {
+        let live_perms = self.db.perms_by_user_id(self.account.id).await;
+        let perms = match live_perms {
+            Ok(Some(p)) => p,
+            Ok(None) => {
+                log::warn!("No existing current permissions for {}", self.user_id());
+                self.perms.clone()
+            },
+            Err(e) => {
+                log::warn!("Failed to retrieve current permissions for {}: {}", self.user_id(), e);
+                self.perms.clone()
+            }
+        };
+        super::UserPermissions {
+            is_mod: perms.moderator,
+            is_admin: perms.administrator,
+            is_dev: perms.developer,
+            is_royal: perms.royalty,
+            is_banned: perms.banned,
+            is_silenced: perms.silenced,
+        }
+    }
+
+    async fn permissions(&self) -> super::UserPermissions {
+        super::UserPermissions {
+            is_mod: self.perms.moderator,
+            is_admin: self.perms.administrator,
+            is_dev: self.perms.developer,
+            is_royal: self.perms.royalty,
+            is_banned: self.perms.banned,
+            is_silenced: self.perms.silenced,
+        }
+    }
+
     async fn resolve_config_vehicle(&self, vehicle: &crate::persist::config::VehicleInfo, factory: &dyn oj_rc_factory::VehicleFactoryAdapter, weapon_order: &crate::cubes::WeaponListParser, cpu_counter: &crate::cubes::CpuListParser) -> Result<super::ResolvedVehicle, polariton_server::operations::SimpleOpError> {
         self.resolve_vehicle(vehicle, factory, weapon_order, cpu_counter).await
     }
