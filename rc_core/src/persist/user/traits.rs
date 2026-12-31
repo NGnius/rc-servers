@@ -772,6 +772,7 @@ pub trait WebUser: CommonUser {
     async fn garage_stats(&self) -> Result<GarageWebStats, Box<dyn std::error::Error>>;
     async fn account_stats(&self) -> Result<AccountWebStats, Box<dyn std::error::Error>>;
     async fn sanction_stats(&self) -> Result<SanctionWebStats, Box<dyn std::error::Error>>;
+    async fn sanctions(&self) -> Result<Vec<SanctionWebInfo>, Box<dyn std::error::Error>>;
     async fn social_stats(&self) -> Result<SocialWebStats, Box<dyn std::error::Error>>;
     async fn fedi_info(&self) -> Result<FederationWebData, Box<dyn std::error::Error>>;
     /// Delete own account in the database, nuclear!
@@ -827,6 +828,36 @@ pub struct SanctionWebStats {
     pub warn_total: u64,
     pub mute_total: u64,
     pub muted_until: Option<i64>,
+}
+
+pub struct SanctionWebInfo {
+    pub issued_by: String,
+    pub creation_time: i64,
+    pub descriptor: SanctionDescriptor,
+    pub reason: String,
+    pub duration: Option<i64>, // days
+    pub acknowledged_time: Option<i64>,
+    pub appealed_time: Option<i64>,
+}
+
+pub enum SanctionDescriptor {
+    Warn,
+    Mute,
+    Ban,
+    Note,
+    Kick,
+}
+
+impl SanctionDescriptor {
+    pub(super) const fn from_db(db: &oj_rc_database::schema::sanction::Descriptor) -> Self {
+        match db {
+            oj_rc_database::schema::sanction::Descriptor::Warn => Self::Warn,
+            oj_rc_database::schema::sanction::Descriptor::Mute => Self::Mute,
+            oj_rc_database::schema::sanction::Descriptor::Ban => Self::Ban,
+            oj_rc_database::schema::sanction::Descriptor::Note => Self::Note,
+            oj_rc_database::schema::sanction::Descriptor::Kick => Self::Kick,
+        }
+    }
 }
 
 pub struct SocialWebStats {

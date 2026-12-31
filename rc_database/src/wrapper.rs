@@ -482,10 +482,18 @@ impl Database {
             .await
     }
 
-    pub async fn sanctions_by_user_id(&self, user_id: i32) -> Result<Vec<crate::schema::sanction::Model>, sea_orm::DbErr> {
+    pub async fn sanctions_by_user_id_unacked(&self, user_id: i32) -> Result<Vec<crate::schema::sanction::Model>, sea_orm::DbErr> {
         crate::schema::sanction::Entity::find()
             .filter(crate::schema::sanction::Column::UserId.eq(user_id))
             .filter(crate::schema::sanction::Column::Acknowledged.is_null())
+            .order_by_asc(crate::schema::sanction::Column::CreationTime)
+            .all(self.orm.as_ref())
+            .await
+    }
+
+    pub async fn sanctions_by_user_id(&self, user_id: i32) -> Result<Vec<crate::schema::sanction::Model>, sea_orm::DbErr> {
+        crate::schema::sanction::Entity::find()
+            .filter(crate::schema::sanction::Column::UserId.eq(user_id))
             .order_by_asc(crate::schema::sanction::Column::CreationTime)
             .all(self.orm.as_ref())
             .await

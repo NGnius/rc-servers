@@ -98,7 +98,7 @@ impl super::ChatUser for UserData {
             crate::data::error_codes::ChatErrorCodes::UnexpectedError as i16
         })?;
         if let Some(user) = user_opt {
-            let sanctions = self.db.sanctions_by_user_id(user.id).await.map_err(|e| {
+            let sanctions = self.db.sanctions_by_user_id_unacked(user.id).await.map_err(|e| {
                 log::error!("Failed to retrieve sanctions by username {} for user_id {}: {}", username, self.account.id, e);
                 crate::data::error_codes::ChatErrorCodes::UnexpectedError as i16
             })?;

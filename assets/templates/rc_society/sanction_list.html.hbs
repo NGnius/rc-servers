@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Primary Meta Tags -->
+  <title>Sanctions - Openjam</title>
+  <meta name="title" content="Garages - Openjam" />
+  <meta name="description" content="User sanctions for third-party Robocraft servers" />
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://git.ngram.ca/OpenJam/rc-servers" />
+  <meta property="og:title" content="Garages - Openjam" />
+  <meta property="og:description" content="View your sanctions for third-party Robocraft servers" />
+  <meta property="og:image" content="https://git.ngram.ca/OpenJam/rc-servers/raw/branch/main/assets/robocraft/favicon.jpg" />
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary" />
+  <meta property="twitter:url" content="https://git.ngram.ca/OpenJam/rc-servers" />
+  <meta property="twitter:title" content="Sanctions - Openjam" />
+  <meta property="twitter:description" content="View your sanctions for third-party Robocraft servers" />
+  <meta property="twitter:image" content="https://git.ngram.ca/OpenJam/rc-servers/raw/branch/main/assets/robocraft/favicon.jpg" />
+
+
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  {{> stylesheet}}
+</head>
+<body>
+  <div class="form-stripe">
+    <div class="form-header-right">
+      Welcome {{form.display_name}}! |
+      <a href="/">Home</a> |
+      <a href="/dashboard">Dashboard</a> |
+      <a href="/logout">Sign Out</a>
+    </div>
+    <h1 class="form-banner">{{form.display_name}} Sanctions</h1>
+    {{#if error}}
+      <div class="form-error">
+        <p class="form-error-message">{{error}}</p>
+      </div>
+    {{/if}}
+
+    <div class="access-list">
+      {{#each form.sanctions}}
+      <div class="access-row-box">
+        <!--<h4 class="access-box-title">{{this.name}}</h4>-->
+        <div class="box-details">
+          <div class="box-details-key">Type</div>
+          <div class="box-details-value">{{this.variant}}</div>
+          <div class="box-details-key">Reason</div>
+          <div class="box-details-value">{{this.reason}}</div>
+          {{#if this.duration }}
+          <div class="box-details-key">Duration</div>
+          <div class="box-details-value">{{this.duration}} day{{#if (gt this.duration 1)}}s{{/if}}</div>
+          {{/if}}
+          <div class="box-details-key">Creation</div>
+          <div class="box-details-value"><time datetime="{{this.creation_time_iso}}">{{this.creation_time_iso}}</time></div>
+          {{#if this.ack_time_unix }}
+          <div class="box-details-key">Acknowleged</div>
+          <div class="box-details-value"><time datetime="{{this.ack_time_iso}}">{{this.ack_time_iso}}</time></div>
+          {{/if}}
+          {{#if this.appeal_time_unix }}
+          <div class="box-details-key">Appealed</div>
+          <div class="box-details-value"><time datetime="{{this.appeal_time_iso}}">{{this.appeal_time_iso}}</time></div>
+          {{/if}}
+        </div>
+      </div>
+      {{/each}}
+    </div>
+
+    <footer>
+      <div class="footer">
+        {{version}}
+        | <a href="{{source_url}}#readme">About</a>
+        | <a href="https://liberapay.com/NGram">Support Me</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -509,6 +509,21 @@ impl super::WebUser for super::account_json::UserData {
         })
     }
 
+    async fn sanctions(&self) -> Result<Vec<super::SanctionWebInfo>, Box<dyn std::error::Error>> {
+        Ok(self.db.sanctions_by_user_id(self.account.id).await?
+            .into_iter()
+            .map(|s| super::SanctionWebInfo {
+                issued_by: s.issuer_name,
+                creation_time: s.creation_time,
+                descriptor: super::SanctionDescriptor::from_db(&s.descriptor),
+                reason: s.reason,
+                duration: s.duration,
+                acknowledged_time: s.acknowledged,
+                appealed_time: s.appeal_time,
+            })
+            .collect())
+    }
+
     async fn social_stats(&self) -> Result<super::SocialWebStats, Box<dyn std::error::Error>> {
         let clan_opt = self.db.clan_by_user_id(self.account.id).await?
             .map(|(clan, _myself)| super::ClanData {

@@ -127,6 +127,7 @@ async fn main() -> std::io::Result<()> {
             .service(web::account::password_reset_as::get)
             .service(web::account::password_reset_email::get)
             .service(web::account::password_reset_email::post)
+            .service(web::account::sanctions::get)
             .service(api::config::get)
             .service(api::urls::get)
             .service(api::user::federation::get)
