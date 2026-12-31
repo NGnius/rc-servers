@@ -27,7 +27,7 @@ pub async fn auth_user(auth: actix_web::web::Data<Box<oj_rc_core::UserImpl>>, to
     let token = token.to_str()?;
     if let Some((_, token)) = token.split_once(' ') {
         use oj_rc_core::UserProvider;
-        auth.web_authenticate(token.to_owned()).await
+        auth.web_authenticate(token.to_owned(), env!("CARGO_PKG_NAME")).await
             .map_err(|e| Box::from(e.message))
     } else {
         Err("Invalid Authorization header".into())

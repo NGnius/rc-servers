@@ -548,6 +548,13 @@ impl super::WebUser for super::account_json::UserData {
     /// Delete own account in the database, dangerous!
     async fn delete_account(&self) -> Result<(), Box<dyn std::error::Error>> {
         let rows_deleted = self.db.delete_account(self.account.id).await?;
+
+        crate::audit::AuditBuilder::new()
+            .executor(self.account.id)
+            .target(self.account.id)
+            .event(crate::audit::AuditEvent::UserDelete)
+            .info(format!("Account {} deleted; {} rows", self.account.public_id, rows_deleted))
+            .save(self.db.as_ref()).await;
         log::info!("Deleted account {} data, {} rows", self.account.id, rows_deleted);
         Ok(())
     }
@@ -563,6 +570,13 @@ impl super::WebUser for super::account_json::UserData {
             display_name: oj_rc_database::sea_orm::ActiveValue::Set(new_name.to_owned()),
             ..Default::default()
         }).await?;
+
+        crate::audit::AuditBuilder::new()
+            .executor(self.account.id)
+            .target(self.account.id)
+            .event(crate::audit::AuditEvent::UserNameChange)
+            .info(format!("Account {} renamed to {}", self.account.display_name, new_name))
+            .save(self.db.as_ref()).await;
         log::info!("Renamed account {} display from {} to {}", self.account.id, self.account.display_name, new_name);
         Ok(())
     }
@@ -580,7 +594,14 @@ impl super::WebUser for super::account_json::UserData {
         if !perms.banned && (perms.developer || perms.royalty) {
             if let Some(as_user) = super::find_user(self.db.as_ref(), &user).await? {
                 if let Some(perms) = self.db.perms_by_user_id(as_user.id).await? {
+                    let as_user_id = as_user.id;
                     let new_user = self.build_user_from(as_user, perms);
+                    crate::audit::AuditBuilder::new()
+                        .executor(self.account.id)
+                        .target(as_user_id)
+                        .event(crate::audit::AuditEvent::UserDoAs)
+                        .info("")
+                        .save(self.db.as_ref()).await;
                     Ok(Box::new(new_user))
                 } else {
                     Err(format!("No user permissions for {}", user).into())
@@ -621,6 +642,13 @@ impl super::WebPasswordUser for super::account_json::UserData {
                 password: oj_rc_database::sea_orm::ActiveValue::Set(password_hash),
                 ..Default::default()
             }).await?;
+
+            crate::audit::AuditBuilder::new()
+                .executor(self.account.id)
+                .target(self.account.id)
+                .event(crate::audit::AuditEvent::UserPasswordChange)
+                .info("")
+                .save(self.db.as_ref()).await;
             Ok(())
         } else {
             Err("User does not exist".into())

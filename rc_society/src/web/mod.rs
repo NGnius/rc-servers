@@ -84,7 +84,7 @@ async fn try_auth_user(user_opt: &Option<actix_identity::Identity>, auth: &oj_rc
     if let Some(user) = user_opt {
         use oj_rc_core::UserProvider;
         let user_id = user.id()?;
-        match auth.web_authenticate(user_id.clone()).await {
+        match auth.web_authenticate(user_id.clone(), env!("CARGO_PKG_NAME")).await {
             Ok(user) => {
                 //log::debug!("Web auth success");
                 Ok(LoginReturn::Success(user))

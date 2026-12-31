@@ -67,13 +67,13 @@ pub struct AuthError {
 
 #[async_trait::async_trait]
 pub trait UserProviderC<C> {
-    async fn authenticate(&self, user: UserToken) -> Result<Box<dyn UserC<C> + Send + Sync>, AuthError>;
+    async fn authenticate(&self, user: UserToken, bin_name: &str) -> Result<Box<dyn UserC<C> + Send + Sync>, AuthError>;
 }
 
 #[async_trait::async_trait]
 pub trait UserProvider {
-    async fn multiplayer_authenticate(&self, user: String) -> Result<Box<dyn MultiplayerUser>, AuthError>;
-    async fn web_authenticate(&self, token: String) -> Result<Box<dyn WebUser>, AuthError>;
+    async fn multiplayer_authenticate(&self, user: String, bin_name: &str) -> Result<Box<dyn MultiplayerUser>, AuthError>;
+    async fn web_authenticate(&self, token: String, bin_name: &str) -> Result<Box<dyn WebUser>, AuthError>;
     async fn web_password_secret_authenticate(&self, id: crate::types::AccountId, key: String) -> Result<Box<dyn WebPasswordUser>, AuthError>;
     async fn web_password_reset_authenticate(&self, id: crate::types::AccountId) -> Result<Box<dyn WebPasswordResetUser>, AuthError>;
 }

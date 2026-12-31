@@ -23,6 +23,7 @@ mod m20260705_000001_create_federation_table;
 mod m20260705_000002_add_user_federation;
 mod m20261024_000001_create_game_vehicle_table;
 mod m20261205_000001_add_chat_permissions;
+mod m20261231_000001_create_audit_table;
 
 pub struct Migrator;
 
@@ -53,6 +54,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20260705_000002_add_user_federation::Migration),
             Box::new(m20261024_000001_create_game_vehicle_table::Migration),
             Box::new(m20261205_000001_add_chat_permissions::Migration),
+            Box::new(m20261231_000001_create_audit_table::Migration),
         ]
     }
 }

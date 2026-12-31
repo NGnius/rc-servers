@@ -137,7 +137,7 @@ impl super::ChatUser for UserData {
                     issuer_id: oj_rc_database::sea_orm::ActiveValue::Set(self.account.id),
                     issuer_name: oj_rc_database::sea_orm::ActiveValue::Set(self.account.display_name.clone()),
                     descriptor: oj_rc_database::sea_orm::ActiveValue::Set(sanction_ty.clone()),
-                    reason: oj_rc_database::sea_orm::ActiveValue::Set(sanction.reason),
+                    reason: oj_rc_database::sea_orm::ActiveValue::Set(sanction.reason.clone()),
                     duration: oj_rc_database::sea_orm::ActiveValue::Set(if sanction.duration <= 0 { None } else { Some(sanction.duration as i64) }),
                     ..Default::default()
                 };
@@ -162,10 +162,25 @@ impl super::ChatUser for UserData {
                     },
                     _ => {},
                 }
+
                 self.db.insert_sanction(to_add).await.map_err(|e| {
                     log::error!("Failed to insert sanction for user_id {} by user_id {}: {}", user.id, self.account.id, e);
                     crate::data::error_codes::ChatErrorCodes::UnexpectedError as i16
                 })?;
+
+                let audit_event = match sanction.variant {
+                    super::SanctionType::Warn => crate::audit::AuditEvent::UserWarn,
+                    super::SanctionType::Mute => crate::audit::AuditEvent::UserSilence,
+                    super::SanctionType::Ban => crate::audit::AuditEvent::UserBan,
+                    super::SanctionType::Note => crate::audit::AuditEvent::UserNote,
+                    super::SanctionType::Kick => crate::audit::AuditEvent::UserKick,
+                };
+                crate::audit::AuditBuilder::new()
+                    .executor(self.account.id)
+                    .target(user.id)
+                    .event(audit_event)
+                    .info(format!("reason: {}", sanction.reason))
+                    .save(self.db.as_ref()).await;
                 Ok(())
             } else {
                 let rows_updated = self.db.update_sanction_appeal_by_user_id_and_descriptor_and_unappealed(user.id, sanction_ty, self.account.id).await.map_err(|e| {
@@ -184,6 +199,13 @@ impl super::ChatUser for UserData {
                             log::error!("Failed to update permissions (to unban) for user_id {} by user_id {}: {}", user.id, self.account.id, e);
                             crate::data::error_codes::ChatErrorCodes::UnexpectedError as i16
                         })?;
+
+                        crate::audit::AuditBuilder::new()
+                            .executor(self.account.id)
+                            .target(user.id)
+                            .event(crate::audit::AuditEvent::UserUnban)
+                            .info(format!("reason: {}", sanction.reason))
+                            .save(self.db.as_ref()).await;
                         Ok(())
                     },
                     super::SanctionType::Mute => {
@@ -194,6 +216,13 @@ impl super::ChatUser for UserData {
                             log::error!("Failed to update permissions (to unsilence) for user_id {} by user_id {}: {}", user.id, self.account.id, e);
                             crate::data::error_codes::ChatErrorCodes::UnexpectedError as i16
                         })?;
+
+                        crate::audit::AuditBuilder::new()
+                            .executor(self.account.id)
+                            .target(user.id)
+                            .event(crate::audit::AuditEvent::UserUnsilence)
+                            .info(format!("reason: {}", sanction.reason))
+                            .save(self.db.as_ref()).await;
                         Ok(())
                     },
                     other => {

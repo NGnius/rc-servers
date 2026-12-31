@@ -1074,6 +1074,39 @@ impl Database {
             .await
     }
 
+    pub async fn audit_by_id(&self, id: i32) -> Result<Option<crate::schema::audit::Model>, sea_orm::DbErr> {
+        crate::schema::audit::Entity::find_by_id(id)
+            .one(self.orm.as_ref())
+            .await
+    }
+
+    pub async fn audit_by_target(&self, target_user_id: i32) -> Result<Vec<crate::schema::audit::Model>, sea_orm::DbErr> {
+        crate::schema::audit::Entity::find()
+            .filter(crate::schema::audit::Column::TargetUserId.eq(target_user_id))
+            .all(self.orm.as_ref())
+            .await
+    }
+
+    pub async fn audit_by_exec(&self, executing_user_id: i32) -> Result<Vec<crate::schema::audit::Model>, sea_orm::DbErr> {
+        crate::schema::audit::Entity::find()
+            .filter(crate::schema::audit::Column::ExecutingUserId.eq(executing_user_id))
+            .all(self.orm.as_ref())
+            .await
+    }
+
+    pub async fn audit_by_user_id(&self, user_id: i32) -> Result<Vec<crate::schema::audit::Model>, sea_orm::DbErr> {
+        crate::schema::audit::Entity::find()
+            .filter(crate::schema::audit::Column::ExecutingUserId.eq(user_id).or(crate::schema::audit::Column::TargetUserId.eq(user_id)))
+            .all(self.orm.as_ref())
+            .await
+    }
+
+    pub async fn insert_audit(&self, entity: crate::schema::audit::ActiveModel) -> Result<crate::schema::audit::Model, sea_orm::DbErr> {
+        #[cfg(debug_assertions)]
+        assert!(matches!(entity.id, sea_orm::ActiveValue::NotSet));
+        entity.insert(self.orm.as_ref()).await
+    }
+
     /// Delete account and all associated data
     pub async fn delete_account(&self, user_id: i32) -> Result<u64, sea_orm::DbErr> {
         let total_records = self.orm.transaction(|txn| Box::pin(async move {

@@ -8,11 +8,11 @@ pub struct UserState<C: Clone + Send + 'static = ()> {
 }
 
 impl <C: Clone + Send + 'static> UserState<C> {
-    pub async fn update_with_auth(&self, auth_str: &str) -> bool {
-        self.update_with_auth_ext(auth_str, |_| Some(Default::default())).await
+    pub async fn update_with_auth(&self, auth_str: &str, bin_name: &str) -> bool {
+        self.update_with_auth_ext(auth_str, bin_name, |_| Some(Default::default())).await
     }
 
-    pub async fn update_with_auth_ext<F: FnOnce(&crate::persist::user::UserToken) -> Option<std::collections::HashMap<std::any::TypeId, Box<dyn std::any::Any + Send + Sync + 'static>>>>(&self, auth_str: &str, ext_f: F) -> bool {
+    pub async fn update_with_auth_ext<F: FnOnce(&crate::persist::user::UserToken) -> Option<std::collections::HashMap<std::any::TypeId, Box<dyn std::any::Any + Send + Sync + 'static>>>>(&self, auth_str: &str, bin_name: &str, ext_f: F) -> bool {
         //let mut lock = self.state.write().unwrap();
         let init_state_clone = self.state.write().unwrap().clone();
         match init_state_clone {
@@ -32,7 +32,7 @@ impl <C: Clone + Send + 'static> UserState<C> {
                     } else {
                         return false;
                     }
-                    match auth.authenticate(token).await {
+                    match auth.authenticate(token, bin_name).await {
                         Ok(user) => {
                             let mut lock = self.state.write().unwrap();
                             *lock = InitState::Authenticated(std::sync::Arc::new(user));

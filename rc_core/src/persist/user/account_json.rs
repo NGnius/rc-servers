@@ -96,7 +96,7 @@ impl AccountProvider {
         })
     }*/
 
-    async fn auth_internal(&self, token: &str) -> Result<UserData, super::AuthError> {
+    async fn auth_internal(&self, token: &str, bin_name: &str) -> Result<UserData, super::AuthError> {
         let secret = jsonwebtoken::DecodingKey::from_secret(&self.secret);
         let mut validation = jsonwebtoken::Validation::new(jsonwebtoken::Algorithm::HS256);
         validation.set_required_spec_claims::<&str>(&[]);
@@ -126,6 +126,14 @@ impl AccountProvider {
         log::info!("Authenticated user {} with flags {:?}", public_id, token_data.claims.client_details.flags.as_slice());
         let mut user_info = user_info;
         user_info.password.clear();
+
+        crate::audit::AuditBuilder::new()
+            .executor(user_info.id)
+            .target(user_info.id)
+            .event(crate::audit::AuditEvent::UserConnect)
+            .info(bin_name)
+            .save(self.db.as_ref()).await;
+
         Ok(UserData {
             account: user_info,
             perms: user_perms,
@@ -301,6 +309,14 @@ impl AccountProvider {
                 libfj::robocraft::DEFAULT_TOKEN.to_owned()
             });
 
+        crate::audit::AuditBuilder::new()
+            .executor(user_info.id)
+            .target(user_info.id)
+            .event(crate::audit::AuditEvent::UserLogin)
+            .info("")
+            .meta([login_method as u8, is_fedi as u8])
+            .save(self.db.as_ref()).await;
+
         Ok(super::UserLoginInfo {
             response: libfj::robocraft::AuthenticationResponseInfo {
                 token,
@@ -315,14 +331,14 @@ impl AccountProvider {
 
 #[async_trait::async_trait]
 impl <C: Clone + Send> super::UserProviderC<C> for AccountProvider {
-    async fn authenticate(&self, token: super::UserToken) -> Result<Box<dyn super::UserC<C> + Send + Sync>, super::AuthError> {
-        Ok(Box::new(self.auth_internal(&token.token).await?))
+    async fn authenticate(&self, token: super::UserToken, bin_name: &str) -> Result<Box<dyn super::UserC<C> + Send + Sync>, super::AuthError> {
+        Ok(Box::new(self.auth_internal(&token.token, bin_name).await?))
     }
 }
 
 #[async_trait::async_trait]
 impl super::UserProvider for AccountProvider {
-    async fn multiplayer_authenticate(&self, user: String) -> Result<Box<dyn super::MultiplayerUser>, super::AuthError> {
+    async fn multiplayer_authenticate(&self, user: String, bin_name: &str) -> Result<Box<dyn super::MultiplayerUser>, super::AuthError> {
         let user_info = self.db.user_by_display_name(user).await
         .map_err(|e| super::AuthError {
             message: e.to_string(),
@@ -339,6 +355,14 @@ impl super::UserProvider for AccountProvider {
             message: "User permissions not found".to_owned(),
             code: crate::data::error_codes::AuthErrorCode::BadCredentials,
         })?;
+
+        crate::audit::AuditBuilder::new()
+            .executor(user_info.id)
+            .target(user_info.id)
+            .event(crate::audit::AuditEvent::UserConnect)
+            .info(bin_name)
+            .save(self.db.as_ref()).await;
+
         Ok(Box::new(UserData {
             account: user_info,
             perms: user_perms,
@@ -360,8 +384,8 @@ impl super::UserProvider for AccountProvider {
         }))
     }
 
-    async fn web_authenticate(&self, token: String) -> Result<Box<dyn super::WebUser>, super::AuthError> {
-        let user = self.auth_internal(&token).await?;
+    async fn web_authenticate(&self, token: String, bin_name: &str) -> Result<Box<dyn super::WebUser>, super::AuthError> {
+        let user = self.auth_internal(&token, bin_name).await?;
         if user.perms.banned {
             return Err(super::AuthError {
                 message: "User is banned".to_owned(),
@@ -476,7 +500,15 @@ impl super::UserAuthenticator for AccountProvider {
     }
 
     async fn register(&self, info: super::RegistrationInfo) -> Result<i32, String> {
-        super::register_new_user(&info, &self.db).await.map_err(|e| e.to_string())
+        let new_id = super::register_new_user(&info, &self.db).await.map_err(|e| e.to_string())?;
+
+        crate::audit::AuditBuilder::new()
+            .executor(new_id)
+            .target(new_id)
+            .event(crate::audit::AuditEvent::UserCreate)
+            .info(format!("Account {} created", info.display_name))
+            .save(self.db.as_ref()).await;
+        Ok(new_id)
     }
 
     async fn verify(&self, token: String) -> Result<crate::auth::Token, super::AuthError> {

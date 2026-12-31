@@ -22,7 +22,7 @@ impl <C: Send + 'static> Operation<C> for MoreLobbyAuth {
     async fn handle_async(&self, params: polariton::operation::ParameterTable<C>, user: &Self::User) -> polariton::operation::OperationResponse<C> {
         let params_dict = params.to_dict();
         if let Some(Typed::Str(auth_payload)) = params_dict.get(&Self::AUTH_PAYLOAD_KEY) {
-            if user.update_with_auth(&auth_payload.string).await {
+            if user.update_with_auth(&auth_payload.string, env!("CARGO_PKG_NAME")).await {
                 self.social.add_user(
                     user.user().unwrap().public_id().to_owned(),
                     user.event_sender().to_owned().downgrade(),

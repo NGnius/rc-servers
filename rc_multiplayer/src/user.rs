@@ -17,7 +17,7 @@ impl User {
         match init_state_clone {
             UserState::Unauthenticated(auth) => {
                 use oj_rc_core::UserProvider;
-                let result = auth.multiplayer_authenticate(info.player_name.0.clone()).await;
+                let result = auth.multiplayer_authenticate(info.player_name.0.clone(), env!("CARGO_PKG_NAME")).await;
                 match result {
                     Ok(user) => {
                         *self.state.write().await = UserState::Authenticated(UserInfo {

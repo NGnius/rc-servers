@@ -27,7 +27,7 @@ impl <C: Send + 'static> Operation<C> for MoreLobbyAuth {
         let params_dict = params.to_dict();
         if let Some(Typed::Str(auth_payload)) = params_dict.get(&Self::AUTH_PAYLOAD_KEY) {
             //let mut write_lock = user.write().unwrap();
-            if user.update_with_auth(&auth_payload.string).await {
+            if user.update_with_auth(&auth_payload.string, env!("CARGO_PKG_NAME")).await {
                 let user_info = user.user().unwrap();
                 if user_info.is_banned() {
                     return polariton::operation::OperationResponse {
