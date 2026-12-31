@@ -55,6 +55,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(crate::schema::factory::vehicle::Column::CubeAmounts).string().not_null())
                     .col(ColumnDef::new(crate::schema::factory::vehicle::Column::CubeData).blob().not_null())
                     .col(ColumnDef::new(crate::schema::factory::vehicle::Column::ColourData).blob().not_null())
+                    .comment("Community robot factory uploads")
                     .to_owned(),
             )
             .await

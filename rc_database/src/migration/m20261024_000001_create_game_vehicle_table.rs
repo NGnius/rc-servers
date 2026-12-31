@@ -49,6 +49,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(crate::schema::multiplayer_game_vehicle::Column::WeaponOrder).string().not_null())
                     .col(ColumnDef::new(crate::schema::multiplayer_game_vehicle::Column::RobotData).blob().not_null())
                     .col(ColumnDef::new(crate::schema::multiplayer_game_vehicle::Column::ColourData).blob().not_null())
+                    .comment("Multiplayer players' vehicles, only saved for the length of the multiplayer game")
                     .to_owned(),
             )
             .await

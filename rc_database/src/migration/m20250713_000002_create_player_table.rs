@@ -42,6 +42,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(crate::schema::multiplayer_game_player::Column::Team).integer().not_null())
                     .col(ColumnDef::new(crate::schema::multiplayer_game_player::Column::Group).integer().null())
                     .col(ColumnDef::new(crate::schema::multiplayer_game_player::Column::IsClaimed).boolean().not_null())
+                    .comment("Multiplayer game player")
                     .to_owned(),
             )
             .await

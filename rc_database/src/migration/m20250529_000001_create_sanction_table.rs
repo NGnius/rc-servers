@@ -51,6 +51,7 @@ impl MigrationTrait for Migration {
                             .to(crate::schema::user::Entity, crate::schema::user::Column::Id),
                     )
                     .col(ColumnDef::new(crate::schema::sanction::Column::AppealTime).big_integer())
+                    .comment("User account moderator sanctions")
                     .to_owned(),
             )
             .await

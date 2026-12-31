@@ -31,6 +31,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(crate::schema::multiplayer_game::Column::AutoHeal).boolean().not_null())
                     .col(ColumnDef::new(crate::schema::multiplayer_game::Column::Variant).string().not_null())
                     .col(ColumnDef::new(crate::schema::multiplayer_game::Column::IsComplete).boolean().not_null())
+                    .comment("Multiplayer game")
                     .to_owned(),
             )
             .await

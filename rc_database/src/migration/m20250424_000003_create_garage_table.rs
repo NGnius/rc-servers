@@ -54,6 +54,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(crate::schema::garage::Column::RobotData).blob().not_null())
                     .col(ColumnDef::new(crate::schema::garage::Column::ColourData).blob().not_null())
                     .col(ColumnDef::new(crate::schema::garage::Column::Selected).boolean().not_null())
+                    .comment("User vehicles")
                     .to_owned(),
             )
             .await

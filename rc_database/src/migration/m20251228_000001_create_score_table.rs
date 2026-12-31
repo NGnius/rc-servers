@@ -42,6 +42,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(crate::schema::multiplayer_game_score::Column::ReceivedDamaged).integer().default(0))
                     .col(ColumnDef::new(crate::schema::multiplayer_game_score::Column::Crystals).integer().default(0))
                     .col(ColumnDef::new(crate::schema::multiplayer_game_score::Column::Total).integer().default(0))
+                    .comment("Multiplayer game score")
                     .to_owned(),
             )
             .await

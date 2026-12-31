@@ -40,6 +40,7 @@ impl MigrationTrait for Migration {
                     )
                     .col(ColumnDef::new(crate::schema::clan_member::Column::Rank).string().not_null())
                     .col(ColumnDef::new(crate::schema::clan_member::Column::Status).string().not_null())
+                    .comment("User clan mapping")
                     .to_owned(),
             )
             .await

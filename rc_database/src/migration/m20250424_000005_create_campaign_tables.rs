@@ -32,6 +32,7 @@ impl MigrationTrait for Migration {
                     )
                     .col(ColumnDef::new(crate::schema::campaign::Column::CreationTime).big_integer().not_null())
                     .col(ColumnDef::new(crate::schema::campaign::Column::CampaignId).string().not_null())
+                    .comment("Singleplayer campaign completion info")
                     .to_owned(),
             )
             .await?;
@@ -57,6 +58,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(crate::schema::campaign_difficulty_completion::Column::Level).integer().not_null())
                     .col(ColumnDef::new(crate::schema::campaign_difficulty_completion::Column::Wave).integer().not_null())
                     .col(ColumnDef::new(crate::schema::campaign_difficulty_completion::Column::Complete).boolean().not_null())
+                    .comment("Singleplayer campaign difficulty/variant completion info")
                     .to_owned(),
             )
             .await

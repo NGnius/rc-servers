@@ -33,6 +33,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(crate::schema::user_aux::Column::CreationTime).big_integer().not_null())
                     .col(ColumnDef::new(crate::schema::user_aux::Column::Descriptor).string().not_null())
                     .col(ColumnDef::new(crate::schema::user_aux::Column::Data).string().not_null())
+                    .comment("Extra user account info that is not retrieved often")
                     .to_owned(),
             )
             .await

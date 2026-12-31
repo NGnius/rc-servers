@@ -10,7 +10,7 @@ impl MigrationName for Migration {
 
 #[async_trait::async_trait]
 impl MigrationTrait for Migration {
-    // Define how to apply this migration: Create the Permissions table.
+    // Define how to apply this migration: Create the Game Events table.
     async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
         manager
             .create_table(
@@ -31,12 +31,13 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(crate::schema::game_event::Column::Start).big_integer().not_null())
                     .col(ColumnDef::new(crate::schema::game_event::Column::End).big_integer().not_null())
                     .col(ColumnDef::new(crate::schema::game_event::Column::Variant).string().not_null())
+                    .comment("Game event mode sequence history")
                     .to_owned(),
             )
             .await
     }
 
-    // Define how to rollback this migration: Drop the Permissions table.
+    // Define how to rollback this migration: Drop the Game Events table.
     async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
         manager
             .drop_table(Table::drop().table(crate::schema::game_event::Entity).to_owned())

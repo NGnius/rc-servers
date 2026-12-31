@@ -29,6 +29,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(crate::schema::user::Column::Password).string().not_null())
                     .col(ColumnDef::new(crate::schema::user::Column::Email).string().not_null())
                     .col(ColumnDef::new(crate::schema::user::Column::SteamId).string())
+                    .comment("User accounts")
                     .to_owned(),
             )
             .await

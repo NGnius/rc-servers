@@ -36,6 +36,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(crate::schema::permissions::Column::Developer).boolean().not_null())
                     .col(ColumnDef::new(crate::schema::permissions::Column::Royalty).boolean().not_null())
                     .col(ColumnDef::new(crate::schema::permissions::Column::Banned).boolean().not_null())
+                    .comment("User account permissions")
                     .to_owned(),
             )
             .await

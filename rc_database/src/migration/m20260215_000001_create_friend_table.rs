@@ -39,6 +39,7 @@ impl MigrationTrait for Migration {
                             .to(crate::schema::user::Entity, crate::schema::user::Column::Id),
                     )
                     .col(ColumnDef::new(crate::schema::friend::Column::State).string().not_null())
+                    .comment("User friends mapping")
                     .to_owned(),
             )
             .await

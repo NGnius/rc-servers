@@ -30,6 +30,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(crate::schema::federation::Column::Cdn).string().not_null())
                     .col(ColumnDef::new(crate::schema::federation::Column::Factory).string().not_null())
                     .col(ColumnDef::new(crate::schema::federation::Column::Society).string().not_null())
+                    .comment("Known federated servers")
                     .to_owned(),
             )
             .await

@@ -27,6 +27,7 @@ impl MigrationTrait for Migration {
                     .col(ColumnDef::new(crate::schema::clan::Column::Name).string().not_null())
                     .col(ColumnDef::new(crate::schema::clan::Column::Description).string().not_null())
                     .col(ColumnDef::new(crate::schema::clan::Column::Variant).string().not_null())
+                    .comment("Clan groups")
                     .to_owned(),
             )
             .await
