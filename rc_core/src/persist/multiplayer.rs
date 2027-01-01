@@ -153,7 +153,7 @@ pub(super) fn default_net_conf() -> NetworkConf {
         max_delay: 1,
         overflow_threshold: 10,
         //max_packet_size: 5888,
-        max_packet_size: 100,
+        max_packet_size: 1024,
         resend_delay_base: 0.05,
         resend_delay_rtt_mult: 1.5,
         network_peer_update_interval: 1,
