@@ -1034,6 +1034,12 @@ impl <L: super::CustomGameLogic> GenericGamemodeEngine<L> {
         log::info!("Starting sync for {}/{} players in game {}", ready_players, player_count, self.game_guid());
         let mut to_disconnect = Vec::with_capacity(player_count - ready_players);
         for (user_key, conn) in self.users.read().await.iter() {
+            if conn.aliases.contains(user_key) {
+                if let Some(ai_desc) = self.user_descriptor(*user_key) {
+                    ai_desc.state.mode.store(ConnectionMode::Sync.to_u8(), std::sync::atomic::Ordering::Relaxed);
+                }
+                continue;
+            }
             let success = self.start_sync_for_player(*user_key, conn).await;
             if !success {
                 if let Some(user_id) = self.user_descriptor(*user_key).unwrap().descriptor.user_id {
