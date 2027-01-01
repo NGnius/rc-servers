@@ -209,8 +209,10 @@ impl SurrenderGameTracker {
 
     async fn handle_vote_info<L: crate::matches::CustomGameLogic>(tracker: &SurrenderTracker, generic: &crate::matches::GenericGamemodeEngine<L>, vote_info: CurrentVoteInfo, is_new: bool) {
         let generic_user_lock = generic.users.read().await;
+        let mut sent_to = std::collections::HashSet::new();
         for team_member in tracker.players.keys() {
             if let Some(conn) = generic_user_lock.get(team_member) {
+                if !sent_to.insert(std::sync::Arc::as_ptr(&conn.connection.connection) as usize) { continue; }
                 crate::events::log_lnl_send_failure(conn.connection.rlnl().send_data(
                     &vote_info.current_votes,
                     if is_new { rlnl::event_code::NetworkEvent::SurrenderVoteStarted } else { rlnl::event_code::NetworkEvent::CurrentSurrenderVotes },
@@ -220,8 +222,10 @@ impl SurrenderGameTracker {
             }
         }
         if let Some(declined) = vote_info.declined {
+            let mut sent_to = std::collections::HashSet::new();
             for team_member in tracker.players.keys() {
                 if let Some(conn) = generic_user_lock.get(team_member) {
+                    if !sent_to.insert(std::sync::Arc::as_ptr(&conn.connection.connection) as usize) { continue; }
                     crate::events::log_lnl_send_failure(conn.connection.rlnl().send_data(
                         &declined,
                         rlnl::event_code::NetworkEvent::SurrenderDeclined,

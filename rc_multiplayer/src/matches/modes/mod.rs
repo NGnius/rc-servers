@@ -19,6 +19,8 @@ pub(super) mod trackers;
 
 async fn respawn_player_after(after: chrono::DateTime<chrono::Utc>, players: Vec<crate::matches::generic::UserSender>, spawn: oj_rc_core::persist::config::Point, looking_at: Option<oj_rc_core::persist::config::Point>, player_id: oj_rc_core::types::PlayerId, alive_flag: std::sync::Arc<std::sync::atomic::AtomicBool>, player_latency: std::time::Duration) {
     let sleep_dur = after.signed_duration_since(chrono::Utc::now()).to_std().expect("Respawn duration too long to sleep") - player_latency;
+    let mut seen = std::collections::HashSet::new();
+    let players: Vec<_> = players.into_iter().filter(|p| seen.insert(std::sync::Arc::as_ptr(&p.connection) as usize)).collect();
     tokio::time::sleep(sleep_dur).await;
     let spawn_payload = rlnl::events::sync::SpawnPoint {
         pos: rlnl::types::PosQuatPair {

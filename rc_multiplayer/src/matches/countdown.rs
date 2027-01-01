@@ -16,7 +16,9 @@ async fn do_match_countdown_async(players: Vec<(super::generic::UserSender, std:
 
     if !is_reconnect {
         let payload = time_to_game_start_payload(game_start);
+        let mut sent_to = std::collections::HashSet::new();
         for player in players.iter() {
+            if !sent_to.insert(std::sync::Arc::as_ptr(&player.0.connection) as usize) { continue; }
             let sender = player.0.rlnl();
             if let Err(e) = sender.send_data(
                 &payload,
@@ -31,7 +33,9 @@ async fn do_match_countdown_async(players: Vec<(super::generic::UserSender, std:
         tokio::time::sleep(time_until_start.to_std().unwrap_or_default()).await;
     } else {
         let payload = rlnl::events::GameTime(0.01);
+        let mut sent_to = std::collections::HashSet::new();
         for player in players.iter() {
+            if !sent_to.insert(std::sync::Arc::as_ptr(&player.0.connection) as usize) { continue; }
             let sender = player.0.rlnl();
             if let Err(e) = sender.send_data(
                 &payload,
@@ -47,7 +51,9 @@ async fn do_match_countdown_async(players: Vec<(super::generic::UserSender, std:
     let payload = rlnl::events::ingame::GameStart {
         is_reconnecting: if is_reconnect { 1 } else { 0 },
     };
+    let mut sent_to = std::collections::HashSet::new();
     for player in players.iter() {
+        if !sent_to.insert(std::sync::Arc::as_ptr(&player.0.connection) as usize) { continue; }
         let sender = player.0.rlnl();
         if let Err(e) = sender.send_data(
             &payload,
