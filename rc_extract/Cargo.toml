@@ -1,0 +1,16 @@
+[package]
+name = "rc_extract"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+license.workspace = true
+authors.workspace = true
+readme.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[features]
+default = []
+live_test_data = []
